@@ -1,0 +1,56 @@
+.solar-guide {
+  --guide-font:'Segoe UI',sans-serif;--guide-heading:Georgia,serif;--guide-paper:#f6f4eb;--guide-tile:#fffef9;--guide-soft:#eaece2;
+  --guide-ink:#233a3c;--guide-muted:#536365;--guide-rule:#cdd4c9;--guide-action:#814323;--guide-action-text:#fffaf3;--guide-focus:#087b97;
+  color-scheme:light;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;
+  background:var(--guide-paper);color:var(--guide-ink);font:15px/1.65 var(--guide-font);overflow:auto;
+}
+.solar-guide[data-guide-theme=observatory] {
+  --guide-heading:'Arial Narrow','Segoe UI',sans-serif;--guide-paper:#101e27;--guide-tile:#192d38;--guide-soft:#223c47;
+  --guide-ink:#e6f0ee;--guide-muted:#b9cccd;--guide-rule:#48626b;--guide-action:#9edbdc;--guide-action-text:#102630;--guide-focus:#f0c889;color-scheme:dark;
+}
+.solar-guide *{box-sizing:border-box}
+.solar-guide::backdrop{background:#080d14}
+.solar-guide .guide-chrome{position:sticky;top:0;z-index:5;background:var(--guide-paper);border-bottom:1px solid var(--guide-rule)}
+.solar-guide .guide-nav{display:flex;align-items:center;gap:8px;padding:12px 3vw;flex-wrap:wrap}
+.solar-guide .guide-nav strong{margin-right:16px;font-weight:600}
+.solar-guide .guide-nav label{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px}
+.solar-guide .guide-nav [aria-current=page]{background:var(--guide-soft);border-color:var(--guide-ink)}
+.solar-guide main{min-height:calc(100vh - 200px)}
+.solar-guide main h1,.solar-guide main h2{color:var(--guide-ink);font-family:var(--guide-heading);font-weight:500;line-height:1.2;letter-spacing:0}
+.solar-guide main h1{font-size:clamp(32px,4vw,48px);margin:0 0 16px}.solar-guide main h2{font-size:25px;margin:26px 0 12px}
+.solar-guide p{color:var(--guide-muted);margin:0 0 16px;line-height:1.7}
+.solar-guide button{background:var(--guide-tile);color:var(--guide-ink);border:1px solid var(--guide-rule);border-radius:5px;padding:9px 13px;font:600 13px/1.5 var(--guide-font);cursor:pointer;white-space:normal;min-height:40px}
+.solar-guide button:hover:enabled{filter:brightness(.93)}.solar-guide button:disabled{opacity:.5;cursor:default}
+.solar-guide button.primary{background:var(--guide-action);color:var(--guide-action-text);border-color:var(--guide-action)}
+.solar-guide :is(button,input,textarea,select,summary,[tabindex]):focus-visible{outline:3px solid var(--guide-focus);outline-offset:3px}
+.solar-guide input,.solar-guide select,.solar-guide textarea{background:var(--guide-tile);color:var(--guide-ink);border:1px solid var(--guide-rule);border-radius:4px;padding:9px;font:inherit;max-width:100%}
+.solar-guide .guide-catalogue{max-width:1450px;margin:auto;padding:32px 3vw 60px}
+.solar-guide .guide-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}
+.solar-guide .guide-heading p{margin:0}
+.solar-guide .guide-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px}
+.solar-guide .guide-index{display:grid;gap:7px;position:sticky;top:calc(var(--guide-chrome-height) + 20px)}
+.solar-guide .guide-index button,.solar-guide .guide-mobile-index button{border:0;background:transparent;text-align:left;font-weight:400}
+.solar-guide .guide-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.solar-guide .guide-tile{background:var(--guide-tile);border:1px solid var(--guide-rule);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:calc(var(--guide-chrome-height) + 20px)}
+.solar-guide .guide-tile>img{width:100%;aspect-ratio:9/4;object-fit:cover;background:#101e27}
+.solar-guide .guide-tile-copy{padding:22px;display:flex;flex-direction:column;flex:1;gap:12px}
+.solar-guide .guide-tile-copy h2{font-size:23px;margin:0}.solar-guide .guide-tile-copy p{margin:0}
+.solar-guide .guide-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.solar-guide .guide-tile-copy .guide-actions{margin-top:auto;margin-bottom:0;padding-top:10px}
+.solar-guide .guide-kicker{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--guide-action);margin:22px 0 10px}
+.solar-guide .guide-reading{max-width:900px;padding:42px 32px 70px;margin:auto}
+.solar-guide .guide-reading>button:first-child{margin-bottom:24px}
+.solar-guide .guide-lede{font-size:19px}
+.solar-guide .guide-callout{padding:24px;background:var(--guide-soft);border:1px solid var(--guide-rule);border-radius:6px;margin:22px 0}
+.solar-guide .guide-callout h2{margin-top:0}
+.solar-guide .guide-check{display:flex;gap:12px;align-items:flex-start;margin:22px 0;font-weight:600}
+.solar-guide .guide-check input{flex-shrink:0;margin-top:7px}
+.solar-guide .guide-save{display:grid;gap:18px}.solar-guide .guide-save label{display:grid;gap:8px}.solar-guide .guide-save button{justify-self:start}
+.solar-guide .guide-notice{margin:20px 3vw;padding:16px;background:var(--guide-soft);border:1px solid var(--guide-rule)}
+.solar-guide .guide-error{border-color:#b04c30}
+.solar-guide .theory-image{width:180px;height:180px;object-fit:cover;float:right;margin:0 0 24px 24px;border-radius:50%}
+.solar-guide .guide-footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 3vw;border-top:1px solid var(--guide-rule);font-size:11px;letter-spacing:1px;color:var(--guide-muted)}
+.solar-guide .guide-mobile-index{display:none}
+@media(min-width:1350px){.solar-guide .guide-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.solar-guide .guide-layout{grid-template-columns:1fr;gap:18px}.solar-guide .guide-index{display:none}.solar-guide .guide-mobile-index{display:block}.solar-guide .guide-mobile-index nav{display:grid;gap:6px}.solar-guide .guide-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.solar-guide .guide-tiles{grid-template-columns:1fr}.solar-guide .guide-nav{gap:6px}.solar-guide .guide-nav strong{width:100%}.solar-guide .guide-nav label{margin-left:0}.solar-guide .guide-reading{padding:28px 18px}.solar-guide .guide-catalogue{padding:25px 18px}.solar-guide .guide-tile-copy{padding:18px}.solar-guide .theory-image{float:none;display:block;margin:0 0 24px;width:130px;height:130px}}

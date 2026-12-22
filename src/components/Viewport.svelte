@@ -1,5 +1,5 @@
 <script lang="ts">
- import { renderedViews, failedViews } from '../../companion/readiness';
+ import { renderedViews, failedViews } from '../../model-service/readiness';
  import { onMount } from 'svelte';
  import { Columns2,Rows2,X,Crosshair } from 'lucide-svelte';
  import { simulationState,status,updateView,split,close } from '../lib/store';
@@ -7,6 +7,7 @@
  import { SolarRenderer } from '../lib/renderer';
  import { focus } from '../lib/focus';
  import { satelliteAccuracy } from '../lib/satellites';
+ import {registerViewRenderer} from '../lib/view-renderers';
  import PopulationCard from './PopulationCard.svelte';
  import {population,populationMatches,populationIllustrative} from '../lib/population';
  import type { Ephemeris,Vec3 } from '../lib/ephemeris';
@@ -16,7 +17,7 @@
  const focusId=$derived(view.satelliteFocus??view.focus);
  const illustrativePopulation=$derived((view.populationGroups?.length??0)>0&&population.some(row=>populationMatches(row,view.populationGroups??[])&&populationIllustrative(row,$simulationState.time)));
  onMount(()=>{const capture=()=>renderer?.captureCamera();window.addEventListener('solar:save-cameras',capture);return ()=>window.removeEventListener('solar:save-cameras',capture);});
- onMount(()=>{try{renderer=new SolarRenderer(host,view,data,(camera,target,patch)=>updateView(id,{camera,target,...patch}),body=>focus(id,body),message=>status.set(message));renderer.draw($simulationState.time,positions);renderedViews.add(id);}catch(e){failedViews.add(id);error='3D rendering could not start. This browser needs WebGL 2 support.';console.error(e);}return ()=>{renderedViews.delete(id);failedViews.delete(id);renderer?.dispose();};});
+ onMount(()=>{let release=()=>{};try{renderer=new SolarRenderer(host,view,data,(camera,target,patch)=>updateView(id,{camera,target,...patch}),body=>focus(id,body),message=>status.set(message));renderer.draw($simulationState.time,positions);release=registerViewRenderer(id,renderer);renderedViews.add(id);}catch(e){failedViews.add(id);error='3D rendering could not start. This browser needs WebGL 2 support.';console.error(e);}return ()=>{release();renderedViews.delete(id);failedViews.delete(id);renderer?.dispose();};});
  $effect(()=>{const v=view;if(renderer)renderer.configure(v);});
  // OrbitControls damping continues while the shared simulation is paused.
  onMount(()=>{let frame:number;const draw=()=>{renderer?.draw($simulationState.time,positions);frame=requestAnimationFrame(draw);};frame=requestAnimationFrame(draw);return ()=>cancelAnimationFrame(frame);});

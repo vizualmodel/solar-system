@@ -1,0 +1,78 @@
+{
+  "kind": "state",
+  "state": {
+    "version": 1,
+    "name": "ISS close-up",
+    "time": 1791246047860,
+    "start": 631152000000,
+    "end": 1924992000000,
+    "speed": 0.000011574074074074073,
+    "playing": false,
+    "views": [
+      {
+        "id": "primary",
+        "focus": "earth",
+        "follow": true,
+        "orbits": false,
+        "labels": false,
+        "stars": true,
+        "constellations": false,
+        "moonUmbra": false,
+        "moonPenumbra": false,
+        "size": 1,
+        "moonScale": 1,
+        "visible": [
+          "sun",
+          "mercury",
+          "venus",
+          "earth",
+          "mars",
+          "jupiter",
+          "saturn",
+          "uranus",
+          "neptune",
+          "moon",
+          "phobos",
+          "deimos",
+          "io",
+          "europa",
+          "ganymede",
+          "callisto",
+          "titan",
+          "enceladus",
+          "titania",
+          "oberon",
+          "triton"
+        ],
+        "camera": [
+          1.20322568200832e-9,
+          9.358421971175823e-10,
+          1.336917424453689e-9
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "cameraMode": "orbit",
+        "satelliteFocus": "iss",
+        "satellites": [
+          "iss"
+        ],
+        "satelliteSizes": {
+          "iss": 1
+        }
+      }
+    ],
+    "layout": {
+      "kind": "view",
+      "id": "primary"
+    },
+    "active": "primary"
+  },
+  "observation": {
+    "from": "earth",
+    "to": "mars",
+    "charts": false
+  }
+}

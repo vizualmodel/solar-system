@@ -1,0 +1,47 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "GD Saved dropdown opens the named snapshot directly"
+    },
+    {
+      "name": "GD accelerated real run → isolated orbital PNG and exact retained MP4; experiment/run identity, scientific state and live camera preserved",
+      "run": {
+        "id": "5f499064-c003-4781-ae6c-9edc470205e7",
+        "recipe": "curated-motion"
+      },
+      "frames": 11,
+      "duration": 1.03
+    },
+    {
+      "name": "GD selected scientific chart exports readable PNG with matching published provenance"
+    },
+    {
+      "name": "GD personal preview appears in the actual Guide without replacing bundled experiment assets"
+    },
+    {
+      "name": "GD retained replay completes from its pinned source after the active laboratory releases that run"
+    },
+    {
+      "name": "GD actual 2D sweep grid and field PNGs retain both axes/units, exact sweep-case identity and captured field provenance after reset"
+    },
+    {
+      "name": "Solar real renderer PNG/live MP4 and playable scene preview reuse the same packed API; complete date/playback/views/camera state preserved",
+      "view": "primary",
+      "seconds": 0.4563,
+      "warnings": []
+    },
+    {
+      "name": "Solar scene identity survives rename and distinguishes different scene configurations with the same name"
+    },
+    {
+      "name": "Solar live capture rejects a tiny manual seek instead of silently mixing it with forward clock playback"
+    }
+  ],
+  "errors": [],
+  "artifacts": {
+    "gd": "2dbd979f31cd0e2577b1639f328bbd4e74ca9e363223f90a4bac6511880f2685",
+    "solar": "2dbd979f31cd0e2577b1639f328bbd4e74ca9e363223f90a4bac6511880f2685"
+  },
+  "browser": "159.0.8154.58"
+}

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { get } from 'svelte/store';
 import { defaultSimulationState } from '../src/lib/simulation-state';
 import { z } from 'zod';
-import { controlSchemas, parseControl } from '../companion/control-schema';
+import { controlSchemas, parseControl } from '../model-service/control-schema';
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>null,setItem:()=>{}}});
 Object.defineProperty(globalThis,'location',{configurable:true,value:{search:''}});
 const {simulationState}=await import('../src/lib/store');
-const {applyBrowserRequest}=await import('../companion/browser-adapter');
+const {applyBrowserRequest}=await import('../model-service/browser-adapter');
 const {workspaceUi}=await import('../src/lib/workspace-ui');
 const {settingsSections}=await import('../src/lib/settings-sections');
-const {tools}=await import('../companion/tools');
+const {tools}=await import('../model-service/tools');
 const request={id:'test',expiresAt:Date.now()+60000};
 const call=(method:string,params:any={})=>applyBrowserRequest({...request,method,...params});
 
@@ -33,7 +33,10 @@ test('ISS close-up tool prepares an acknowledged true-size tracking view at real
  assert.equal(result.views[0].follow,true);assert.ok(Math.hypot(...result.views[0].camera)<1e-8);
 });
 test('compact tools expose strict nested schemas and atomic settings',()=>{
- assert.equal(tools.length+4,15);
+ assert.equal(tools.length+4,20);
+ for(const name of ['get_capture_state','capture_snapshot','record_movie','get_capture_result','save_capture']) {
+  assert.ok(tools.some(tool=>tool.name===name), `Missing shared capture tool: ${name}`);
+ }
  simulationState.set({...defaultSimulationState('earth'),playing:true});const before=get(simulationState);
  assert.throws(()=>call('scene',{settings:{size:0,stars:false}}));
  assert.throws(()=>call('scene',{settings:{unknown:true}}));

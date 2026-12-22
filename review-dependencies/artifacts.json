@@ -1,0 +1,12 @@
+{
+  "@vizualmodel/vizuallab-shell": {
+    "filename": "vizualmodel-vizuallab-shell-0.6.1.tgz",
+    "version": "0.6.1",
+    "sha256": "2dbd979f31cd0e2577b1639f328bbd4e74ca9e363223f90a4bac6511880f2685"
+  },
+  "@vizualmodel/bridge-model-client": {
+    "filename": "vizualmodel-bridge-model-client-0.1.1-review.3.tgz",
+    "version": "0.1.1-review.3",
+    "sha256": "a15d0c488166e8f84ed87599b11845862cf9c8b161d788aa298337fc6c2aa2a2"
+  }
+}

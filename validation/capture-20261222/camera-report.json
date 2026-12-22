@@ -1,0 +1,146 @@
+{
+  "complete": true,
+  "checks": [
+    {
+      "name": "gd",
+      "stages": [
+        "initial",
+        "held orbit",
+        "held pan",
+        "zoom",
+        "resumed camera"
+      ],
+      "samples": [
+        0.704,
+        1.9549999999999998,
+        3.1510000000000002,
+        4.239,
+        5.32
+      ],
+      "changes": [
+        2.4611574074074074,
+        2.745949074074074,
+        2.361435185185185,
+        2.8224768518518517
+      ],
+      "cameraTrace": [
+        {
+          "position": [
+            0,
+            7.999999999999791,
+            -6.572520305780927e-14
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "zoom": 1
+        },
+        {
+          "position": [
+            -6.337494883782363,
+            2.0368730650106377,
+            -4.437038056526092
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ],
+          "zoom": 1
+        },
+        {
+          "position": [
+            -6.670459287900319,
+            1.5810470327178536,
+            -4.170648367497804
+          ],
+          "target": [
+            -0.3329531682679284,
+            -0.4546171191492827,
+            0.26692840867383144
+          ],
+          "zoom": 1
+        },
+        {
+          "beforeWheel": true,
+          "zoom": 1,
+          "enabled": true,
+          "enableZoom": true,
+          "state": -1,
+          "target": "<canvas data-engine=\"three.js r180\" width=\"1440\" height=\"748\" style=\"display: block; touch-action: none; width: 1440px; height: 748px;\"></canvas>"
+        },
+        {
+          "position": [
+            -6.670515185835551,
+            1.5809706683980018,
+            -4.170603570896185
+          ],
+          "target": [
+            -0.3330090658496867,
+            -0.45469344497416997,
+            0.26697322242943883
+          ],
+          "zoom": 0.7350918906249998
+        },
+        {
+          "position": [
+            -1.3310856680692504,
+            1.7796843410648937,
+            -7.349548215053931
+          ],
+          "target": [
+            -0.33300907796501544,
+            -0.4546934615171474,
+            0.26697323214244195
+          ],
+          "zoom": 0.7350918906249998
+        }
+      ],
+      "duration": 5.712833,
+      "dimensions": [
+        640,
+        360
+      ],
+      "statePreserved": true,
+      "sourceRemovalCleanup": true
+    },
+    {
+      "name": "solar",
+      "stages": [
+        "initial",
+        "other view",
+        "held orbit",
+        "held pan",
+        "zoom",
+        "resumed camera"
+      ],
+      "samples": [
+        0.7009999999999998,
+        1.9989999999999999,
+        3.214,
+        4.417,
+        5.4990000000000006,
+        6.585
+      ],
+      "changes": [
+        0,
+        8.249768518518518,
+        4.28775462962963,
+        3.2420138888888888,
+        8.090046296296297
+      ],
+      "cameraTrace": [],
+      "duration": 7.0088,
+      "dimensions": [
+        640,
+        360
+      ],
+      "statePreserved": true,
+      "sourceRemovalCleanup": true
+    }
+  ],
+  "errors": [],
+  "failures": []
+}

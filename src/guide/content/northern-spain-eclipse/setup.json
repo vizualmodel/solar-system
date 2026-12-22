@@ -1,0 +1,101 @@
+{
+  "kind": "state",
+  "state": {
+    "version": 1,
+    "name": "Northern Spain eclipse · 12 August 2026",
+    "time": 1786555897472,
+    "start": 1786492800000,
+    "end": 1786579200000,
+    "speed": 0.0006944444444444445,
+    "playing": false,
+    "views": [
+      {
+        "id": "primary",
+        "focus": "earth",
+        "follow": true,
+        "orbits": false,
+        "labels": false,
+        "stars": true,
+        "constellations": false,
+        "moonUmbra": true,
+        "moonPenumbra": false,
+        "size": 1,
+        "moonScale": 1,
+        "visible": [
+          "sun",
+          "earth",
+          "moon"
+        ],
+        "camera": [
+          0,
+          22,
+          32
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "satelliteFocus": null,
+        "satellites": [],
+        "cameraMode": "alignment"
+      },
+      {
+        "id": "oviedo",
+        "focus": "earth",
+        "follow": true,
+        "orbits": false,
+        "labels": false,
+        "stars": true,
+        "constellations": false,
+        "moonUmbra": false,
+        "moonPenumbra": false,
+        "size": 1,
+        "moonScale": 1,
+        "visible": [
+          "sun",
+          "earth",
+          "moon"
+        ],
+        "camera": [
+          0,
+          22,
+          32
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "satelliteFocus": null,
+        "satellites": [],
+        "cameraMode": "surface",
+        "observer": {
+          "latitude": 43.3619,
+          "longitude": -5.8494,
+          "altitude": 232
+        }
+      }
+    ],
+    "layout": {
+      "kind": "split",
+      "direction": "row",
+      "children": [
+        {
+          "kind": "view",
+          "id": "primary"
+        },
+        {
+          "kind": "view",
+          "id": "oviedo"
+        }
+      ]
+    },
+    "active": "oviedo"
+  },
+  "observation": {
+    "from": "earth",
+    "to": "mars",
+    "charts": false
+  }
+}

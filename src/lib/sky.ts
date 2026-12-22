@@ -10,6 +10,8 @@ export class SkyBackground {
   private geometry=new THREE.PlaneGeometry(2,2);
   private textures:THREE.Texture[]=[];
   private disposed=false;
+  private pending:Promise<unknown>[]=[];
+  async captureReady(){await Promise.allSettled(this.pending);}
 
   constructor(onWarning:(message:string)=>void) {
     this.material=new THREE.ShaderMaterial({
@@ -65,16 +67,18 @@ export class SkyBackground {
         }`,
     });
     const quad=new THREE.Mesh(this.geometry,this.material);quad.frustumCulled=false;this.scene.add(quad);
-    void acquireStarMap().then(texture=>{
+    this.pending.push(acquireStarMap().then(texture=>{
       if(this.disposed)return;
       this.material.uniforms.starMap.value=texture;
       this.material.uniforms.starsReady.value=true;
-    },()=>{if(!this.disposed)onWarning('The 2020 HDR star map could not load. Run npm run sky-data to restore it.');});
+    },()=>{if(!this.disposed)onWarning('The 2020 HDR star map could not load. Run npm run sky-data to restore it.');}));
     this.load('constellation_figures.jpg','figureMap','figuresReady',false,onWarning);
   }
 
   private load(file:string,map:string,ready:string,color:boolean,onWarning:(message:string)=>void){
+    let done:()=>void=()=>{};this.pending.push(new Promise<void>(resolve=>{done=resolve;}));
     const texture=new THREE.TextureLoader().load(`/textures/sky/${file}`,loaded=>{
+      done();
       if(this.disposed){loaded.dispose();return;}
       // Bound GPU memory per view; NASA's 8K figure map is resampled to 4K.
       const image=loaded.image as HTMLImageElement;
@@ -83,7 +87,7 @@ export class SkyBackground {
       loaded.wrapS=THREE.RepeatWrapping;loaded.minFilter=THREE.LinearFilter;
       loaded.generateMipmaps=false;loaded.needsUpdate=true;
       this.material.uniforms[map].value=loaded;this.material.uniforms[ready].value=true;
-    },undefined,()=>{if(!this.disposed)onWarning('Sky map could not load. Run npm run sky-data to restore the NASA assets.');});
+    },undefined,()=>{done();if(!this.disposed)onWarning('Sky map could not load. Run npm run sky-data to restore the NASA assets.');});
     this.textures.push(texture);
   }
 
