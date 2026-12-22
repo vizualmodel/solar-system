@@ -2,6 +2,8 @@ import { controlSchemas } from './control-schema';
 import type { ApplicationTool } from '@vizualmodel/model-development/contracts';
 import { scenarioTool } from '@vizualmodel/model-development/scenarios';
 import { isSimulationObservation } from './simulation-protocol';
+import {z} from 'zod';
+import {recordingTools} from '@vizualmodel/vizuallab-shell/recording-tools';
 const validateResult = (value: unknown) => { if (!isSimulationObservation(value)) throw new Error('Invalid simulation acknowledgement.'); return value; };
 const descriptions:Record<keyof typeof controlSchemas,string> = {
  get_simulation_state:'Read acknowledged simulation state and workspace identity. detail=full includes all simulation state and workspace UI settings.',
@@ -19,4 +21,11 @@ export const tools:ApplicationTool[] = [...Object.entries(controlSchemas).map(([
  name,description:descriptions[name as keyof typeof descriptions],inputSchema,
  annotations:{readOnlyHint:name==='get_simulation_state',destructiveHint:false,openWorldHint:false},validateResult,
  summarize:(value:any)=>`${name}: ${value.time}; ${value.playing?'playing':'paused'}; ${value.viewCount} views.`
-})),scenarioTool];
+})),scenarioTool,...recordingTools.map(tool=>{
+ const schema=z.fromJSONSchema(tool.inputSchema);
+ if(!(schema instanceof z.ZodObject))throw Error('Capture tool schema must be an object.');
+ return {name:tool.name,description:tool.description,inputSchema:schema.shape,
+  annotations:{readOnlyHint:tool.operation==='read',destructiveHint:false,openWorldHint:false},
+  validateResult(value:unknown){if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid capture acknowledgement.');return value;}
+ };
+})];

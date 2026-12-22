@@ -1,15 +1,15 @@
 <script lang="ts">
- import { X,Eye,Camera } from 'lucide-svelte';
+ import {Camera} from 'lucide-svelte';
  import SettingsSection from './SettingsSection.svelte';
  import SatelliteSettings from './SatelliteSettings.svelte';
  import ObjectInfoButton from './ObjectInfoButton.svelte';
  import { simulationState,updateView } from '../lib/store';
- import { workspaceUi } from '../lib/workspace-ui';
+
  import { bodies,byId,displayBodies } from '../lib/catalog';
  import { focus } from '../lib/focus';
  import { changeTracking } from '../lib/presentation';
  import type { Vec3 } from '../lib/ephemeris';
- let {onclose,positions}:{onclose:()=>void;positions:Record<string,Vec3>}=$props();
+ let {positions,section='scene'}:{positions:Record<string,Vec3>;section?:'scene'|'camera'}=$props();
  const view=$derived($simulationState.views.find(v=>v.id===$simulationState.active)!);
  const focusId=$derived(view.satelliteFocus??view.focus);
 
@@ -17,10 +17,8 @@
  function toggle(id:string){patch({visible:view.visible.includes(id)?view.visible.filter(x=>x!==id):[...view.visible,id]});}
 </script>
 <aside class="panel settings-panel">
- <div class="panel-heading"><div><span class="eyebrow">YOUR OBSERVATORY</span><h2>View settings</h2></div><button aria-label="Close settings" onclick={onclose}><X size={18}/></button></div>
  <div class="selected-view"><span class="live-dot"></span>VIEW {String($simulationState.views.findIndex(v=>v.id===view.id)+1).padStart(2,'0')}<span>{byId[focusId].name==='Sun'?'Solar system':byId[focusId].name}</span></div>
- <div class="tabs"><button class:selected={$workspaceUi.tab==='scene'} onclick={()=>$workspaceUi.tab='scene'}><Eye size={14}/> Display</button><button class:selected={$workspaceUi.tab==='camera'} onclick={()=>$workspaceUi.tab='camera'}><Camera size={14}/> Camera</button></div>
- {#if $workspaceUi.tab==='scene'}
+ {#if section==='scene'}
  {#if view.cameraMode==='surface'}<SettingsSection id="landscape" title="Ground observer"><label class="switch-row"><span>Local landscape</span><input type="checkbox" checked={view.localLandscape!==false} onchange={e=>patch({localLandscape:e.currentTarget.checked})}/></label><p class="hint">Illustrative rural scenery around the telescope: grassland, trees and distant houses.</p></SettingsSection>{/if}
  <SettingsSection id="satellites" title="Satellites"><SatelliteSettings {view}/></SettingsSection>
  <SettingsSection id="eclipse" title="Eclipse artifacts"><label class="switch-row"><span>Moon umbra & Earth shadow</span><input type="checkbox" checked={view.moonUmbra} onchange={e=>patch({moonUmbra:e.currentTarget.checked})}/></label><label class="switch-row"><span>Moon penumbra & partial shadow</span><input type="checkbox" checked={view.moonPenumbra} onchange={e=>patch({moonPenumbra:e.currentTarget.checked})}/></label><p class="hint">Blue umbra and faint grey penumbra. The penumbra widens beyond the Moon; its display extends past Earth. True eclipse geometry requires body magnification and Moon orbit spread at ×1. Beyond the umbra tip, no total shadow reaches Earth.</p></SettingsSection>

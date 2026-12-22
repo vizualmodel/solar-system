@@ -37,6 +37,7 @@ export class SolarRenderer {
  private width=1;private height=1;
  private orbitKeys=new Map<string,string>();
  private disposed=false;
+ private captureTextures:Promise<unknown>[]=[];
  private landscape?:LocalLandscape;
  private population:PopulationRenderer;
  private ring:THREE.Mesh;
@@ -97,7 +98,7 @@ if (umbraEnabled > 0.5 || penumbraEnabled > 0.5) {
 }
 #include <opaque_fragment>`);
    };
-   if(body.texture&&body.id!=='earth')loader.load(`/textures/${body.texture}.jpg`,texture=>{if(this.disposed){texture.dispose();return;}texture.colorSpace=THREE.SRGBColorSpace;material.map=texture;material.color.set(0xffffff);material.needsUpdate=true;});
+   if(body.texture&&body.id!=='earth')this.captureTextures.push(loader.loadAsync(`/textures/${body.texture}.jpg`).then(texture=>{if(this.disposed){texture.dispose();return;}texture.colorSpace=THREE.SRGBColorSpace;material.map=texture;material.color.set(0xffffff);material.needsUpdate=true;},()=>onWarning(`Texture unavailable: ${body.texture}`)));
    const mesh=body.kind==='satellite'?new SatelliteModel(body.id as SatelliteId,onWarning):body.id==='earth'?new EarthVisual(material as THREE.MeshStandardMaterial,{maxTextureSize:this.renderer.capabilities.maxTextureSize,deviceMemory:(navigator as Navigator&{deviceMemory?:number}).deviceMemory,anisotropy:this.renderer.capabilities.getMaxAnisotropy()},onWarning):new THREE.Mesh(geometry,material);if(body.kind==='satellite')material.dispose();this.meshes.set(body.id,mesh);this.scene.add(mesh);
    const lineGeometry=new THREE.BufferGeometry(),lineMaterial=new THREE.LineBasicMaterial({color:body.color,transparent:true,opacity:body.parent==='sun'?0.25:0.4});
    const line=body.kind==='satellite'?new THREE.Line(lineGeometry,lineMaterial):new THREE.LineLoop(lineGeometry,lineMaterial);this.paths.set(body.id,line);this.scene.add(line);
@@ -118,18 +119,29 @@ if (umbraEnabled > 0.5 || penumbraEnabled > 0.5) {
  private displayPosition(id:string):THREE.Vector3 {
   return new THREE.Vector3(...displayPosition(id,this.positions,this.config.moonScale));
  }
- draw(time:number,positions:Record<string,Vec3>){
+ private followCaptureCamera(source:SolarRenderer) {
+  if(source.disposed)throw Error('Recording source camera was closed.');
+  this.camera.copy(source.camera);
+  this.camera.aspect=this.width/this.height;
+  this.controls.target.copy(source.controls.target);
+  const {focus,follow,satelliteFocus,cameraMode,observer}=source.config;
+  this.config={...this.config,focus,follow,satelliteFocus,cameraMode,observer};
+ }
+ draw(time:number,positions:Record<string,Vec3>,cameraSource?:SolarRenderer){
+  if(cameraSource)this.followCaptureCamera(cameraSource);
   this.positions=positions;this.frameTime=time;const config=this.config;
   if(config.follow)this.origin.copy(this.displayPosition(config.satelliteFocus??config.focus));
   else this.origin.set(0,0,0);
   const eclipse=config.cameraMode==='surface'||config.cameraMode==='alignment';
   this.controls.enabled=config.cameraMode!=='surface';
   this.renderer.domElement.setAttribute('aria-label',config.cameraMode==='surface'?'Mounted telescope. Drag to aim, scroll or pinch to change magnification.':'Interactive solar system. Drag to orbit, scroll to zoom, right drag to pan.');
+  if(!cameraSource){
   if(config.cameraMode==='surface'||eclipse&&!config.manualCamera){
    const pose=config.cameraMode==='surface'?mountedSurfaceCamera(config,time,positions):interactiveEclipsePose(alignmentCamera(positions),config.cameraMode);
    this.camera.position.fromArray(pose.camera);this.camera.up.fromArray(pose.up);this.controls.target.fromArray(pose.target);this.camera.lookAt(this.controls.target);
    this.camera.fov=pose.fov;this.camera.near=config.cameraMode==='surface'?1e-11:1e-7;
   }else{this.camera.up.fromArray(config.manualCamera?.up??[0,1,0]);this.camera.fov=config.manualCamera?.fov??45;this.camera.near=config.satelliteFocus?1e-11:1e-7;this.controls.update();}
+  }
   this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();
   this.sunLight.position.copy(this.displayPosition('sun').sub(this.origin));
   const occupied:{x:number;y:number;width:number}[]=[];
@@ -234,6 +246,19 @@ if (umbraEnabled > 0.5 || penumbraEnabled > 0.5) {
   if(patch?.manualCamera&&this.config.cameraMode==='surface')patch.manualCamera.mountDirection=mountDirection(target.map((v,i)=>v-camera[i]) as Vec3,this.frameTime);
   if(patch)this.config={...this.config,...patch};
   this.onCamera(camera,target,patch);
+ }
+ /** Fixed output dimensions for an isolated capture renderer. */
+ captureSize(width:number,height:number){this.renderer.setPixelRatio(1);this.width=width;this.height=height;this.renderer.setSize(width,height);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();}
+ async captureReady(){await Promise.all([...this.captureTextures,this.sky.captureReady(),...[...this.meshes.values()].filter((mesh):mesh is EarthVisual=>mesh instanceof EarthVisual).map(mesh=>mesh.captureReady())]);}
+ capture(canvas:HTMLCanvasElement,time:number,physical:Record<string,Vec3>,warnings:readonly string[],cameraSource?:SolarRenderer){
+  this.draw(time,physical,cameraSource);
+  const context=canvas.getContext('2d');if(!context)throw Error('Canvas export unavailable.');
+  context.fillStyle='#080d14';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(this.renderer.domElement,0,0,canvas.width,canvas.height);
+  context.fillStyle='#e2e8ef';context.font=`${Math.max(12,canvas.width/90)}px sans-serif`;
+  context.fillText(`${new Date(time).toISOString()} · J2000 ecliptic`,14,24);
+  for(const label of this.labels.values())if(label.style.display!=='none'&&!label.hidden){const x=parseFloat(label.style.left),y=parseFloat(label.style.top);if(Number.isFinite(x)&&Number.isFinite(y))context.fillText(label.textContent||'',x,y);}
+  context.fillText(`Distances: AU · bodies ×${this.config.size} · moon distances ×${this.config.moonScale}`,14,canvas.height-18);
+  if(warnings.length)context.fillText(`Visual asset warning: ${warnings[0]}`,14,48);
  }
  dispose(){this.disposed=true;this.population.dispose();this.landscape?.dispose();this.sky.dispose();this.observer.disconnect();this.telescope.dispose();this.controls.dispose();this.scene.traverse(obj=>{if(obj instanceof EarthVisual)obj.dispose();if(obj.userData.earthOwned)return;if(obj instanceof SatelliteModel)obj.dispose();const o=obj as THREE.Mesh;if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){const mat=m as THREE.MeshStandardMaterial;mat.map?.dispose();mat.dispose();}}});this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove();this.labels.forEach(l=>l.remove());}
 }

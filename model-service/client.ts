@@ -12,8 +12,11 @@ import { withSatellitePositions } from '../src/lib/satellites';
 let orbitalData:Promise<Ephemeris>|undefined;
 import {waitForModelReady as ready} from '../src/model-integration/readiness';
 import {executeModelControl} from '../src/model-integration/control-adapter';
+import {executeRecordingTool,type RecordingSession} from '@vizualmodel/vizuallab-shell';
+import {recordingTools} from '@vizualmodel/vizuallab-shell/recording-tools';
 
-export const client = createModelDevelopmentClient({
+let recording:RecordingSession|undefined;
+export const client=createModelDevelopmentClient({
  ready,
  capture() { window.dispatchEvent(new Event('solar:save-cameras')); return snapshot({ schema: 1, simulationState: get(simulationState) }); },
  preserve(state) { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot(state).simulationState)); },
@@ -26,6 +29,18 @@ export const client = createModelDevelopmentClient({
   const actual = snapshot({ schema: 1, simulationState: { ...observed, playing: expected.simulationState.playing,...(observed.mission?{mission:{...observed.mission,playing:expected.simulationState.mission!.playing}}:{}) } });
   assertRestored(expected, actual); simulationState.set(actual.simulationState); return restorationReceipt(value as any, actual);
  },
- execute:executeModelControl
+ execute(method,params,request) {
+  if(recordingTools.some(tool=>tool.name===method)) {
+   if(!Number.isFinite(request.expiresAt)||request.expiresAt<=Date.now())throw Error('Capture request expired.');
+   if(!recording)throw Error('Capture session is not ready.');
+   return executeRecordingTool(recording,method,params);
+  }
+  return executeModelControl(method,params,request);
+ }
 }, { bootstrapGlobal: '__SOLAR_COMPANION__', protocol: 'solar-companion', storagePrefix: 'solar-companion' });
-export const { panel, action, start: startClient } = client;
+export const {panel,action}=client;
+export function startClient(session:RecordingSession) {
+ recording=session;
+ const stop=client.start();
+ return()=>{stop();if(recording===session)recording=undefined;};
+}

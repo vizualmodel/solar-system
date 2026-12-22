@@ -82,6 +82,7 @@ outgoingLight+=1.5*cityLights*night*(1.0-0.85*cloudCoverage(earthMapUV))*earthNi
   this.load('/textures/earth_daymap.jpg',texture=>{if(!this.detailMapLoaded){material.map=texture;material.color.set(0xffffff);material.needsUpdate=true;}});
  }
  private detailMapLoaded=false;
+ async captureReady(){await Promise.allSettled(this.leases.map(lease=>lease.promise));}
  private load(url:string,apply:(texture:THREE.Texture)=>void){
   const lease=(this.options.acquire??acquireEarthTexture)(url);this.leases.push(lease);
   void lease.promise.then(texture=>{

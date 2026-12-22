@@ -33,7 +33,10 @@ test('ISS close-up tool prepares an acknowledged true-size tracking view at real
  assert.equal(result.views[0].follow,true);assert.ok(Math.hypot(...result.views[0].camera)<1e-8);
 });
 test('compact tools expose strict nested schemas and atomic settings',()=>{
- assert.equal(tools.length+4,15);
+ assert.equal(tools.length+4,20);
+ for(const name of ['get_capture_state','capture_snapshot','record_movie','get_capture_result','save_capture']) {
+  assert.ok(tools.some(tool=>tool.name===name), `Missing shared capture tool: ${name}`);
+ }
  simulationState.set({...defaultSimulationState('earth'),playing:true});const before=get(simulationState);
  assert.throws(()=>call('scene',{settings:{size:0,stars:false}}));
  assert.throws(()=>call('scene',{settings:{unknown:true}}));

@@ -125,3 +125,8 @@ Static hosting serves the browser app; the installed desktop Bridge supplies age
 ## Future work
 
 Numerical N-body dynamics, quantified ephemeris validation, new blueprint distribution, ChatGPT integration and generic composition remain future work. Phase 1 does not implement them.
+
+
+## Shared capture release ? 22 December 2026
+
+The shared VizualLab shell owns the workspace frame, Agent presentation and compact capture workflow. The model supplies its renderer/provider and composes shared capture tools into its existing Bridge and development clients. Live movies follow the selected view camera; snapshots keep acquisition state. Model Guide and session previews store personal captures in this browser. Exact retained packages are checked against installed source before each build. See [production qualification](validation/capture-20261222/ACCEPTANCE.md) and [release scope](docs/capture-rollout.md).
